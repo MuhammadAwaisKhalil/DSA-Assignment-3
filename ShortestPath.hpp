@@ -4,6 +4,7 @@
 #include "Graph.hpp"
 #include <algorithm>
 #include <cmath>
+#include<string>
 
 using namespace std;
 
@@ -13,6 +14,10 @@ struct PathResult {
     bool hasNegativeCycle = false;
 
     std::vector<int> reconstructPath(int target) const {
+        if(target < 0 || target >= static_cast<int>(distances.size()))
+        {
+            throw out_of_range("Target vertex out of bounds. Must be between 0 and " + to_string(static_cast<int>(distances.size()) - 1));
+        }
         std::vector<int> path;
         if (hasNegativeCycle || distances[target] == std::numeric_limits<double>::infinity()) {
             return path; // Empty path indicates unreachable or invalid
