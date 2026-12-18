@@ -20,6 +20,14 @@ struct Edge {
     Edge(int t, double w = 1.0, int cap = 0) : to(t), weight(w), capacity(cap) {}
 };
 
+// for Task 3
+struct Point{
+    double x;
+    double y;
+
+    Point(double X = 0.0, double Y = 0.0) : x(X), y(Y) {}
+};
+
 class Graph {
 private:
     int numEdges = 0;
@@ -27,13 +35,29 @@ private:
     bool directed;
     std::vector<std::vector<Edge>> adjList;
 
+    vector<Point> coords;
+
 public:
     explicit Graph(int vertices, bool isDirected = false)
-        : numVertices(vertices), directed(isDirected), adjList(vertices) {
+        : numVertices(vertices), directed(isDirected), adjList(vertices), coords(vertices) {
         if (vertices <= 0) {
             throw std::invalid_argument("Number of vertices must be positive.");
         }
     }
+
+    void setCoords(int v, double x, double y)
+    {
+        validateVertex(v);
+        coords[v] = {x, y};
+    }
+
+    Point getCoords(int v) const
+    {
+        validateVertex(v);
+        return coords[v];
+    }
+
+
     // Module A requirements
     int getNumEdges() const { return numEdges; }
 

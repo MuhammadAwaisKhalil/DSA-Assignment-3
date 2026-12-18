@@ -12,6 +12,7 @@ struct PathResult {
     std::vector<double> distances;
     std::vector<int> parent;
     bool hasNegativeCycle = false;
+    int poppedStates = 0;
 
     std::vector<int> reconstructPath(int target) const {
         if(target < 0 || target >= static_cast<int>(distances.size()))
@@ -33,6 +34,7 @@ struct PathResult {
 class ShortestPathEngine {
 public:
     // Dijkstra's Algorithm: O((V + E) log V) using Min-Heap
+    // For task 3 adding A* algorithm
     static PathResult dijkstra(const Graph& g, int source) {
         g.validateVertex(source);
         int V = g.getNumVertices();
@@ -50,6 +52,7 @@ public:
         while (!pq.empty()) {
             auto [d, u] = pq.top();
             pq.pop();
+            res.poppedStates++;
 
             // Lazy deletion check: skip stale priority queue entries
             if (d > res.distances[u]) continue;
@@ -106,6 +109,65 @@ public:
                     return res;
                 }
             }
+        }
+        return res;
+    }
+
+    static PathResult aStar(const Graph& g, int source, int target)
+    {
+        g.validateVertex(source);
+        g.validateVertex(target);
+
+        int V = g.getNumVertices();
+
+        const double INF = std::numeric_limits<double>::infinity();
+
+        auto heuristic = [&](int u){
+            Point a = g.getCoords(u);
+            Point b = g.getCoords(target);
+
+            return hypot(a.x-b.x, a.y-b.y);
+        };
+
+        PathResult res;
+        res.distances.assign(V, INF);
+        res.parent.assign(V, -1);
+
+        vector<bool> closed(V, false);
+
+        res.distances[source] = 0.0;
+
+        using State = std::pair<double, int>; // {f-score, vertex}
+        std::priority_queue<State, std::vector<State>, std::greater<State>> pq;
+        pq.emplace(heuristic(source), source);
+
+        while(!pq.empty())
+        {
+            auto [f, u] = pq.top();
+            pq.pop();
+            res.poppedStates++;
+
+            if(closed[u]) continue;
+            closed[u] = true;
+
+            if(u == target) break;
+
+            for(const Edge& e:g.getNeighbors(u))
+            {
+                if(e.weight<0.0) throw logic_error("A* cannot handle negative edges");
+
+                int v = e.to;
+
+                double pathCost = res.distances[u] + e.weight;
+
+                if(pathCost < res.distances[v])
+                {
+                    res.distances[v] = pathCost;
+                    res.parent[v] = u;
+                    pq.emplace(pathCost+heuristic(v), v);
+                }
+            }
+
         }
         return res;
     }
