@@ -70,5 +70,16 @@ int main() {
     std::cout << "[Benchmark] Dijkstra Execution Time : " << dijkstraMs << " ms\n";
     std::cout << "[Benchmark] Kruskal MST Execution Time: " << kruskalMs << " ms\n";
 
+    // Task 1: Edmonds-Karp Maximum Flow (Station 0 -> Station 5)
+    auto flowRes = NetworkOptimizer::computeEdmondsKarp(cityNet, 0, 5);
+    std::cout << "[Edmonds-Karp] Max Passenger Throughput (0 -> 5): "
+              << flowRes.maxFlow << "\n";
+    std::cout << "[Min-Cut Bottleneck Edges]:\n";
+    for (const auto& e : flowRes.minCutEdges) {
+        std::cout << "  " << e.u << " -> " << e.v
+                  << " (capacity: " << e.capacity << ")\n";
+    }
+    std::cout << "\n";
+
     return 0;
 }
